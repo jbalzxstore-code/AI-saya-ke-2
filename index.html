@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Pembuat Kode HTML</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#7928CA',
+                        secondary: '#FF0080',
+                        dark: '#111827',
+                        light: '#F3F4F6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .gradient-text {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 to-purple-50 min-h-screen font-sans">
+    <div class="container max-w-4xl mx-auto p-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-[clamp(1.8rem,4vw,3rem)] font-bold bg-gradient-to-r from-primary to-secondary gradient-text mb-2">
+                <i class="fa fa-code mr-2"></i> AI Pembuat HTML
+            </h1>
+            <p class="text-gray-600 max-w-xl mx-auto">
+                Tuliskan apa saja yang ingin kamu buat, dan saya akan buatkan kode HTML lengkap, rapi, dan siap pakai untukmu.
+            </p>
+        </div>
+
+        <!-- Kotak Input -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6 border border-purple-100">
+            <label for="permintaan" class="block text-gray-700 font-semibold mb-2">Apa yang ingin kamu buat?</label>
+            <textarea 
+                id="permintaan" 
+                rows="4" 
+                placeholder="Contoh: Buatkan halaman profil diri saya, Buatkan formulir pendaftaran, Buatkan halaman toko sederhana, Buatkan animasi teks berjalan..." 
+                class="w-full p-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/40 focus:border-primary outline-none transition-all text-gray-700"
+            ></textarea>
+
+            <button id="tombolBuat" class="mt-4 w-full bg-gradient-to-r from-primary to-secondary text-white font-medium py-3 px-6 rounded-xl hover:shadow-lg hover:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                <i class="fa fa-magic"></i>
+                Buatkan Kode HTML
+            </button>
+        </div>
+
+        <!-- Area Hasil Kode -->
+        <div id="areaHasil" class="hidden bg-white rounded-2xl shadow-xl border border-purple-100 overflow-hidden mb-6">
+            <div class="bg-gray-900 text-gray-200 px-4 py-3 flex justify-between items-center">
+                <span class="text-sm font-mono">📄 Kode HTML Hasil Buatan</span>
+                <button id="tombolSalin" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1">
+                    <i class="fa fa-copy"></i> Salin Kode
+                </button>
+            </div>
+            <div class="relative">
+                <pre id="kodeHasil" class="bg-gray-900 text-green-400 p-6 overflow-x-auto scrollbar-hide text-sm font-mono max-h-[500px] overflow-y-auto"></pre>
+            </div>
+        </div>
+
+        <!-- Contoh Penggunaan -->
+        <div class="text-center text-sm text-gray-500">
+            <p>Bisa membuat: Halaman beranda, formulir, tabel, animasi, tombol, galeri gambar, dan masih banyak lagi.</p>
+        </div>
+    </div>
+
+    <script>
+        const inputPermintaan = document.getElementById('permintaan');
+        const tombolBuat = document.getElementById('tombolBuat');
+        const areaHasil = document.getElementById('areaHasil');
+        const kodeHasil = document.getElementById('kodeHasil');
+        const tombolSalin = document.getElementById('tombolSalin');
+
+        // Fungsi membuat kode HTML
+        async function buatKodeHTML() {
+            const teks = inputPermintaan.value.trim();
+            if (!teks) {
+                alert('Silakan tulis dulu apa yang ingin kamu buat!');
+                return;
+            }
+
+            tombolBuat.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sedang membuat kode...';
+            tombolBuat.disabled = true;
+
+            // Perintah khusus agar AI hanya mengeluarkan kode HTML
+            const perintah = `Buatkan kode HTML lengkap dan valid dengan CSS yang tertanam (internal CSS) untuk: ${teks}. Jangan berikan penjelasan, jangan berikan teks lain, BERIKAN LANGSUNG KODENYA DARI AWAL <!DOCTYPE html> SAMPAI AKHIR </html>. Pastikan tampilannya rapi, menarik, dan responsif.`;
+
+            try {
+                // Panggil API AI
+                const respon = await fetch(`https://api.siputzx.my.id/api/ai/gemini?text=${encodeURIComponent(perintah)}`);
+                const data = await respon.json();
+
+                if (data && data.status && data.data) {
+                    let kode = data.data;
+
+                    // Bersihkan penanda kode jika ada
+                    kode = kode.replace(/```html/g, '').replace(/```/g, '').trim();
+
+                    // Tampilkan hasil
+                    kodeHasil.textContent = kode;
+                    areaHasil.classList.remove('hidden');
+                    
+                    // Gulir ke bawah ke hasil
+                    areaHasil.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    kodeHasil.textContent = '// Maaf, gagal mendapatkan kode. Coba lagi ya.';
+                    areaHasil.classList.remove('hidden');
+                }
+
+            } catch (err) {
+                kodeHasil.textContent = '// Terjadi kesalahan koneksi. Cek internet kamu ya.';
+                areaHasil.classList.remove('hidden');
+                console.error(err);
+            } finally {
+                tombolBuat.innerHTML = '<i class="fa fa-magic"></i> Buatkan Kode HTML';
+                tombolBuat.disabled = false;
+            }
+        }
+
+        // Fungsi salin kode
+        tombolSalin.addEventListener('click', () => {
+            navigator.clipboard.writeText(kodeHasil.textContent)
+                .then(() => {
+                    tombolSalin.innerHTML = '<i class="fa fa-check"></i> Disalin!';
+                    setTimeout(() => {
+                        tombolSalin.innerHTML = '<i class="fa fa-copy"></i> Salin Kode';
+                    }, 2000);
+                });
+        });
+
+        // Jalankan saat tombol diklik
+        tombolBuat.addEventListener('click', buatKodeHTML);
+
+        // Jalankan saat tekan Enter (Shift+Enter untuk baris baru)
+        inputPermintaan.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                buatKodeHTML();
+            }
+        });
+    </script>
+</body>
+</html>
